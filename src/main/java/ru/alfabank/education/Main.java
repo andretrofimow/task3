@@ -1,15 +1,20 @@
 package ru.alfabank.education;
 
-import ru.alfabank.education.service.DbTaskManager;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.ConfigurableApplicationContext;
 import ru.alfabank.education.service.TaskManager;
 
 import java.util.Scanner;
 
+@SpringBootApplication
 public class Main {
     private static final int INVALID_INDEX = -1;
 
     public static void main(String[] args) {
-        TaskManager taskManager = new DbTaskManager();
+        ConfigurableApplicationContext context = SpringApplication.run(Main.class, args);
+        TaskManager taskManager = (TaskManager) context.getBean("dbTaskManager");
+
         Scanner scanner = new Scanner(System.in);
         String title;
         String description;
@@ -71,7 +76,7 @@ public class Main {
     }
 
     private static int parseTaskIndex(String inputValue) {
-        try  {
+        try {
             return Integer.parseInt(inputValue.trim());
         } catch (NumberFormatException e) {
             System.out.println("Некорректный номер задачи.");

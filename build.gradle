@@ -1,0 +1,23 @@
+plugins {
+    id 'java'  // src/main/java
+//    id 'application'
+}
+
+//// кого запускать
+//application {
+//    mainClass = 'ru.alfabank.education.Main'
+//}
+
+//// подключаем поток ввода
+//tasks.named('run') {
+//    standardInput = System.in
+//}
+
+repositories {
+    mavenCentral()  // artifactory
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter:3.4.2'
+    runtimeOnly 'org.postgresql:postgresql:42.7.5'
+}

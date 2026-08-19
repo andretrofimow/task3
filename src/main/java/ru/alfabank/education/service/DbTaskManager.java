@@ -1,5 +1,6 @@
 package ru.alfabank.education.service;
 
+import org.springframework.stereotype.Component;
 import ru.alfabank.education.dto.CreateTaskDTO;
 import ru.alfabank.education.dto.TaskDTO;
 import ru.alfabank.education.dto.UpdateTaskDTO;
@@ -7,6 +8,7 @@ import ru.alfabank.education.repository.TaskRepository;
 
 import java.util.List;
 
+@Component
 public class DbTaskManager implements TaskManager {
     private final TaskRepository taskRepository;
 
