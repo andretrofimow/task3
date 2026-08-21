@@ -1,0 +1,23 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/tasks
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      # Максимальный размер пула
+      maximum-pool-size: 10
+      # Рекомендуется держать равным maximum-pool-size для стабильной производительности
+      minimum-idle: 10
+      # Таймаут ожидания соединения из пула (30 секунд)
+      connection-timeout: 30000
+      # Жизненный цикл соединения. Должен быть меньше, чем max_connections_age в Postgres
+      max-lifetime: 1800000 # 30 минут
+      # Время простоя соединения перед удалением (используется, если minimum-idle < maximum-pool-size)
+      idle-timeout: 600000 # 10 минут
+      # Проверка активности соединения (Heartbeat). Помогает избегать разрывов со стороны СУБД
+      keepalive-time: 60000 # 1 минута
+      # Тестовый запрос для проверки валидности соединения (для Postgres >= 9.0 не обязателен, драйвер проверит сам)
+      connection-test-query: SELECT 1
+      # Поиск утечек соединений. Если соединение удерживается дольше, в лог запишется warning
+      leak-detection-threshold: 2000 # 2 секунды

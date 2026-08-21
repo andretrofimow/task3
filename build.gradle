@@ -1,23 +1,14 @@
 plugins {
-    id 'java'  // src/main/java
-//    id 'application'
+    id 'java'
 }
 
-//// кого запускать
-//application {
-//    mainClass = 'ru.alfabank.education.Main'
-//}
-
-//// подключаем поток ввода
-//tasks.named('run') {
-//    standardInput = System.in
-//}
-
 repositories {
-    mavenCentral()  // artifactory
+    mavenCentral()
 }
 
 dependencies {
     implementation 'org.springframework.boot:spring-boot-starter:3.4.2'
-    runtimeOnly 'org.postgresql:postgresql:42.7.5'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jdbc:4.1.0' // hikari CP + spring-jdbc
+
+    runtimeOnly 'org.postgresql:postgresql:42.7.4'
 }

@@ -12,20 +12,23 @@ import java.util.List;
 public class DbTaskManager implements TaskManager {
     private final TaskRepository taskRepository;
 
-    public DbTaskManager() {
-        this.taskRepository = new TaskRepository();
+    public DbTaskManager(TaskRepository taskRepository) {
+        this.taskRepository = taskRepository;
     }
 
     @Override
     public void addTask(String title, String description, String status) {
         taskRepository.save(new CreateTaskDTO(title, description, status));
-        System.out.println("Задача добавлена.");
     }
 
     @Override
     public void deleteTask(int id) {
-        taskRepository.deleteById(id);
-        System.out.println("Задача удалена.");
+        int deletedById = taskRepository.deleteById(id);
+        if (deletedById == 0) {
+            System.out.println("Задача с id " + id + " не найдена для удаления");
+        } else {
+            System.out.println("Задача удалена.");
+        }
     }
 
     @Override
@@ -38,8 +41,12 @@ public class DbTaskManager implements TaskManager {
 
     @Override
     public void updateTask(int id, String title, String description, String status) {
-        taskRepository.update(new UpdateTaskDTO(id, title, description, status));
-        System.out.println("Задача обновлена.");
+        int updated = taskRepository.update(new UpdateTaskDTO(id, title, description, status));
+        if (updated == 0) {
+            System.out.println("Задача с id " + id + " не найдена для обновления");
+        } else {
+            System.out.println("Задача обновлена.");
+        }
     }
 
     @Override
