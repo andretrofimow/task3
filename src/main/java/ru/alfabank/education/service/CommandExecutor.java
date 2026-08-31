@@ -1,11 +1,13 @@
 package ru.alfabank.education.service;
 
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 import java.util.Scanner;
 
 @Component
+@Profile("!test")
 public class CommandExecutor implements CommandLineRunner {
     private static final int INVALID_INDEX = -1;
 
