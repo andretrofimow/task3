@@ -3,11 +3,12 @@ package ru.alfabank.education.repository;
 import org.springframework.jdbc.core.DataClassRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
-import ru.alfabank.education.dto.CreateTaskDTO;
-import ru.alfabank.education.dto.TaskDTO;
-import ru.alfabank.education.dto.UpdateTaskDTO;
+import ru.alfabank.education.dto.CreateTaskRequestDto;
+import ru.alfabank.education.dto.TaskDto;
+import ru.alfabank.education.dto.UpdateTaskRequestDto;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public class TaskRepository {
@@ -30,6 +31,12 @@ public class TaskRepository {
     private static final String FIND_ALL_SQL = """
             SELECT id, title, description, status
             FROM task
+            """;
+
+    private static final String FIND_BY_ID_SQL = """
+            SELECT id, title, description, status
+            FROM task
+            WHERE id = ?
             """;
 
     private static final String DELETE_BY_ID_SQL = """
@@ -58,30 +65,40 @@ public class TaskRepository {
         jdbcTemplate.execute(CREATE_TABLE_SQL);
     }
 
-    public List<TaskDTO> findAll() {
+    public List<TaskDto> findAll() {
         return jdbcTemplate.query(
                 FIND_ALL_SQL,
-                new DataClassRowMapper<>(TaskDTO.class)
+                new DataClassRowMapper<>(TaskDto.class)
         );
     }
 
-    public List<TaskDTO> searchByTitleOrDescription(String searchString) {
+    public Optional<TaskDto> findById(int id) {
+        return jdbcTemplate.query(
+                        FIND_BY_ID_SQL,
+                        new DataClassRowMapper<>(TaskDto.class),
+                        id
+                )
+                .stream()
+                .findFirst();
+    }
+
+    public List<TaskDto> searchByTitleOrDescription(String searchString) {
         String searchPattern = "%" + searchString + "%";
 
         return jdbcTemplate.query(
                 SEARCH_BY_TITLE_OR_DESCRIPTION_SQL,
-                new DataClassRowMapper<>(TaskDTO.class),
+                new DataClassRowMapper<>(TaskDto.class),
                 searchPattern, // title
                 searchPattern  // description
         );
     }
 
-    public void save(CreateTaskDTO createTaskDTO) {
+    public void save(CreateTaskRequestDto createTaskRequestDto) {
         jdbcTemplate.update(
                 INSERT_SQL,
-                createTaskDTO.title(),
-                createTaskDTO.description(),
-                createTaskDTO.status()
+                createTaskRequestDto.title(),
+                createTaskRequestDto.description(),
+                createTaskRequestDto.status()
         );
     }
 
@@ -92,13 +109,13 @@ public class TaskRepository {
         );
     }
 
-    public int update(UpdateTaskDTO task) {
+    public int update(int id, UpdateTaskRequestDto task) {
         return jdbcTemplate.update(
                 UPDATE_SQL,
                 task.title(),
                 task.description(),
                 task.status(),
-                task.id()
+                id
         );
     }
 }
