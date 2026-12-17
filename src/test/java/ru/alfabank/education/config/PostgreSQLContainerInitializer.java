@@ -1,20 +1,16 @@
 package ru.alfabank.education.config;
 
-import org.junit.jupiter.api.BeforeAll;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 @Testcontainers
 public interface PostgreSQLContainerInitializer {
 
-    PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:15.10").withReuse(true);
-
-    @BeforeAll
-    static void beforeAll() {
-        postgres.start();
-    }
+    @Container
+    PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:15.10");
 
     @DynamicPropertySource
     static void registerPgProperties(DynamicPropertyRegistry registry) {

@@ -3,40 +3,36 @@ package ru.alfabank.education.integration;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.ActiveProfiles;
 import ru.alfabank.education.config.PostgreSQLContainerInitializer;
-import ru.alfabank.education.dto.TaskDTO;
+import ru.alfabank.education.dto.CreateTaskRequestDto;
+import ru.alfabank.education.dto.CreateTaskResponseDto;
+import ru.alfabank.education.dto.TaskDto;
+import ru.alfabank.education.dto.UpdateTaskRequestDto;
+import ru.alfabank.education.exception.TaskNotFoundException;
 import ru.alfabank.education.repository.TaskRepository;
-import ru.alfabank.education.service.DbTaskManager;
+import ru.alfabank.education.service.TaskService;
 
-import java.io.PrintStream;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.verify;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest
-@ActiveProfiles("test")
-@ExtendWith(MockitoExtension.class)
 class DbTaskManagerIntegrationTest implements PostgreSQLContainerInitializer {
-    @Mock
-    private PrintStream printStream;
     @Autowired
     private TaskRepository repository;
     @Autowired
-    private DbTaskManager manager;
+    private TaskService taskService;
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
     @BeforeEach
-    void setUp() {
-        System.setOut(printStream);
+    void cleanBefore() {
+        jdbcTemplate.execute("TRUNCATE TABLE task RESTART IDENTITY");
     }
 
     @AfterEach
@@ -46,22 +42,25 @@ class DbTaskManagerIntegrationTest implements PostgreSQLContainerInitializer {
 
     @Test
     void addTaskPersistsAndListTasksReturnsIt() {
-        manager.addTask("title", "desc", "OPEN");
+        CreateTaskResponseDto response =
+                taskService.createTask(new CreateTaskRequestDto("title", "desc", "OPEN"));
+        assertEquals("Создана новая задача", response.message());
 
-        manager.listTasks();
+        List<TaskDto> tasks = taskService.getTasks();
 
-        List<TaskDTO> tasks = repository.findAll();
         assertEquals(1, tasks.size());
-        verify(printStream).println(tasks.getFirst());
+        assertEquals("title", tasks.getFirst().title());
+        assertEquals("desc", tasks.getFirst().description());
+        assertEquals("OPEN", tasks.getFirst().status());
     }
 
     @Test
     void updateTaskPersistsUpdatedValues() {
-        manager.addTask("old", "desc", "OPEN");
+        taskService.createTask(new CreateTaskRequestDto("old", "desc", "OPEN"));
 
-        manager.updateTask(1, "new", "nd", "DONE");
+        taskService.updateTask(1, new UpdateTaskRequestDto(1, "new", "nd", "DONE"));
 
-        List<TaskDTO> tasks = repository.findAll();
+        List<TaskDto> tasks = repository.findAll();
         assertEquals(1, tasks.size());
         assertEquals("new", tasks.getFirst().title());
         assertEquals("nd", tasks.getFirst().description());
@@ -70,10 +69,10 @@ class DbTaskManagerIntegrationTest implements PostgreSQLContainerInitializer {
 
     @Test
     void deleteTaskRemovesRowFromDatabase() {
-        manager.addTask("title1", "description1", "OPEN");
-        manager.addTask("title2", "description2", "CLOSED");
+        taskService.createTask(new CreateTaskRequestDto("title1", "description1", "OPEN"));
+        taskService.createTask(new CreateTaskRequestDto("title2", "description2", "CLOSED"));
 
-        manager.deleteTask(1);
+        taskService.deleteTask(1);
 
         assertEquals(1, repository.findAll().size());
         assertEquals("title2", repository.findAll().getFirst().title());
@@ -81,21 +80,22 @@ class DbTaskManagerIntegrationTest implements PostgreSQLContainerInitializer {
 
     @Test
     void searchTaskReturnsMatchingRows() {
-        manager.addTask("alpha", "desc", "OPEN");
-        manager.addTask("plain", "alpha", "OPEN");
+        taskService.createTask(new CreateTaskRequestDto("alpha", "desc", "OPEN"));
+        taskService.createTask(new CreateTaskRequestDto("plain", "alpha", "OPEN"));
 
-        manager.searchTask("alpha");
+        List<TaskDto> results = taskService.searchTasks("alpha");
 
-        List<TaskDTO> results = repository.findAll();
         assertEquals(2, results.size());
-        verify(printStream).println(results.get(0));
-        verify(printStream).println(results.get(1));
+        assertTrue(results.stream()
+                .anyMatch(task -> "alpha".equals(task.title()) && "desc".equals(task.description())));
+        assertTrue(results.stream()
+                .anyMatch(task -> "plain".equals(task.title()) && "alpha".equals(task.description())));
     }
 
     @Test
-    void deleteTaskNotFoundPrintsNothingToDb() {
-        manager.deleteTask(999);
+    void deleteTaskNotFoundThrowsAndLeavesDbUnchanged() {
+        assertThrows(TaskNotFoundException.class, () -> taskService.deleteTask(999));
 
-        verify(printStream).println("Задача с id 999 не найдена для удаления");
+        assertTrue(repository.findAll().isEmpty());
     }
 }
