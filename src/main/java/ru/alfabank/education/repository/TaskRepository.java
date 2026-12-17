@@ -1,6 +1,6 @@
 package ru.alfabank.education.repository;
 
-import org.springframework.jdbc.core.DataClassRowMapper;
+import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import ru.alfabank.education.dto.CreateTaskRequestDto;
@@ -68,14 +68,14 @@ public class TaskRepository {
     public List<TaskDto> findAll() {
         return jdbcTemplate.query(
                 FIND_ALL_SQL,
-                new DataClassRowMapper<>(TaskDto.class)
+                new BeanPropertyRowMapper<>(TaskDto.class)
         );
     }
 
     public Optional<TaskDto> findById(int id) {
         return jdbcTemplate.query(
                         FIND_BY_ID_SQL,
-                        new DataClassRowMapper<>(TaskDto.class),
+                        new BeanPropertyRowMapper<>(TaskDto.class),
                         id
                 )
                 .stream()
@@ -87,7 +87,7 @@ public class TaskRepository {
 
         return jdbcTemplate.query(
                 SEARCH_BY_TITLE_OR_DESCRIPTION_SQL,
-                new DataClassRowMapper<>(TaskDto.class),
+                new BeanPropertyRowMapper<>(TaskDto.class),
                 searchPattern, // title
                 searchPattern  // description
         );
@@ -96,9 +96,9 @@ public class TaskRepository {
     public void save(CreateTaskRequestDto createTaskRequestDto) {
         jdbcTemplate.update(
                 INSERT_SQL,
-                createTaskRequestDto.title(),
-                createTaskRequestDto.description(),
-                createTaskRequestDto.status()
+                createTaskRequestDto.getTitle(),
+                createTaskRequestDto.getDescription(),
+                createTaskRequestDto.getStatus()
         );
     }
 
@@ -112,9 +112,9 @@ public class TaskRepository {
     public int update(int id, UpdateTaskRequestDto task) {
         return jdbcTemplate.update(
                 UPDATE_SQL,
-                task.title(),
-                task.description(),
-                task.status(),
+                task.getTitle(),
+                task.getDescription(),
+                task.getStatus(),
                 id
         );
     }

@@ -31,7 +31,7 @@ class TaskServiceTest {
 
     @Test
     void createTaskSavesAndReturnsResponse() {
-        var createTaskDto = new CreateTaskRequestDto("title", "description", "status");
+        var createTaskDto = new CreateTaskRequestDto("title", "status").description("description");
 
         var response = taskService.createTask(createTaskDto);
 
@@ -62,7 +62,7 @@ class TaskServiceTest {
 
     @Test
     void searchTaskSuccessTest() {
-        var task = new TaskDto(1, "title", "description", "status");
+        var task = new TaskDto(1, "title", "status").description("description");
         when(taskRepository.searchByTitleOrDescription("foo")).thenReturn(List.of(task));
 
         var result = taskService.searchTasks("foo");
@@ -82,7 +82,7 @@ class TaskServiceTest {
 
     @Test
     void updateTaskSuccessTest() {
-        var updateTaskDto = new UpdateTaskRequestDto(7, "title", "description", "status");
+        var updateTaskDto = new UpdateTaskRequestDto("title", "status").id(7).description("description");
         when(taskRepository.update(7, updateTaskDto)).thenReturn(1);
 
         var response = taskService.updateTask(7, updateTaskDto);
@@ -93,7 +93,7 @@ class TaskServiceTest {
 
     @Test
     void updateTaskThrowsExceptionIfTaskNotFound() {
-        var updateTaskDto = new UpdateTaskRequestDto(7, "title", "description", "status");
+        var updateTaskDto = new UpdateTaskRequestDto("title", "status").id(7).description("description");
         when(taskRepository.update(7, updateTaskDto)).thenReturn(0);
 
         var ex = assertThrows(TaskNotFoundException.class, () ->
@@ -105,7 +105,7 @@ class TaskServiceTest {
 
     @Test
     void getTasksSuccessTest() {
-        var task = new TaskDto(1, "title", "description", "status");
+        var task = new TaskDto(1, "title", "status").description("description");
         when(taskRepository.findAll()).thenReturn(List.of(task));
 
         var result = taskService.getTasks();
@@ -116,7 +116,7 @@ class TaskServiceTest {
 
     @Test
     void getTaskReturnsTaskWhenFound() {
-        var task = new TaskDto(3, "title", "description", "OPEN");
+        var task = new TaskDto(3, "title", "OPEN").description("description");
         when(taskRepository.findById(3)).thenReturn(Optional.of(task));
 
         assertEquals(task, taskService.getTask(3));

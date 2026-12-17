@@ -3,7 +3,7 @@ package ru.alfabank.education.repository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.jdbc.core.DataClassRowMapper;
+import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import ru.alfabank.education.dto.CreateTaskRequestDto;
 import ru.alfabank.education.dto.TaskDto;
@@ -35,20 +35,20 @@ class TaskRepositoryTest {
 
     @Test
     void findAllReturnsTasksMappedByJdbcTemplate() {
-        TaskDto expected = new TaskDto(1, "title", "description", "status");
-        when(jdbcTemplate.query(contains("SELECT"), any(DataClassRowMapper.class)))
+        TaskDto expected = new TaskDto(1, "title", "status").description("description");
+        when(jdbcTemplate.query(contains("SELECT"), any(BeanPropertyRowMapper.class)))
                 .thenReturn(List.of(expected));
 
         List<TaskDto> result = repository.findAll();
 
         assertEquals(List.of(expected), result);
         verify(jdbcTemplate).query(contains("SELECT id, title, description, status"),
-                any(DataClassRowMapper.class));
+                any(BeanPropertyRowMapper.class));
     }
 
     @Test
     void findAllReturnsEmptyListWhenNoTasks() {
-        when(jdbcTemplate.query(contains("SELECT"), any(DataClassRowMapper.class)))
+        when(jdbcTemplate.query(contains("SELECT"), any(BeanPropertyRowMapper.class)))
                 .thenReturn(List.of());
 
         assertTrue(repository.findAll().isEmpty());
@@ -56,17 +56,17 @@ class TaskRepositoryTest {
 
     @Test
     void findByIdReturnsTaskWhenRowExists() {
-        TaskDto expected = new TaskDto(5, "title", "description", "OPEN");
-        when(jdbcTemplate.query(contains("WHERE id = ?"), any(DataClassRowMapper.class), eq(5)))
+        TaskDto expected = new TaskDto(5, "title", "OPEN").description("description");
+        when(jdbcTemplate.query(contains("WHERE id = ?"), any(BeanPropertyRowMapper.class), eq(5)))
                 .thenReturn(List.of(expected));
 
         assertEquals(Optional.of(expected), repository.findById(5));
-        verify(jdbcTemplate).query(contains("WHERE id = ?"), any(DataClassRowMapper.class), eq(5));
+        verify(jdbcTemplate).query(contains("WHERE id = ?"), any(BeanPropertyRowMapper.class), eq(5));
     }
 
     @Test
     void findByIdReturnsEmptyWhenRowMissing() {
-        when(jdbcTemplate.query(contains("WHERE id = ?"), any(DataClassRowMapper.class), eq(99)))
+        when(jdbcTemplate.query(contains("WHERE id = ?"), any(BeanPropertyRowMapper.class), eq(99)))
                 .thenReturn(List.of());
 
         assertTrue(repository.findById(99).isEmpty());
@@ -74,8 +74,8 @@ class TaskRepositoryTest {
 
     @Test
     void searchByTitleOrDescriptionPassesPatternsToJdbcTemplate() {
-        var expected = new TaskDto(2, "title", "description", "status");
-        when(jdbcTemplate.query(contains("ILIKE"), any(DataClassRowMapper.class),
+        var expected = new TaskDto(2, "title", "status").description("description");
+        when(jdbcTemplate.query(contains("ILIKE"), any(BeanPropertyRowMapper.class),
                 eq("%foo%"), eq("%foo%")))
                 .thenReturn(List.of(expected));
 
@@ -84,22 +84,22 @@ class TaskRepositoryTest {
         assertEquals(List.of(expected), result);
         verify(jdbcTemplate).query(
                 contains("title ILIKE ? OR description ILIKE ?"),
-                any(DataClassRowMapper.class),
+                any(BeanPropertyRowMapper.class),
                 eq("%foo%"),
                 eq("%foo%"));
     }
 
     @Test
     void saveInsertsTaskUsingDtoValues() {
-        var dto = new CreateTaskRequestDto("title", "description", "status");
+        var dto = new CreateTaskRequestDto("title", "status").description("description");
 
         repository.save(dto);
 
         verify(jdbcTemplate).update(
                 contains("INSERT INTO task"),
-                eq(dto.title()),
-                eq(dto.description()),
-                eq(dto.status()));
+                eq(dto.getTitle()),
+                eq(dto.getDescription()),
+                eq(dto.getStatus()));
     }
 
     @Test
@@ -121,9 +121,9 @@ class TaskRepositoryTest {
 
     @Test
     void updatePassesDtoFieldsAndPathIdToJdbcTemplate() {
-        var dto = new UpdateTaskRequestDto(999, "title", "description", "status");
+        var dto = new UpdateTaskRequestDto("title", "status").id(999).description("description");
         when(jdbcTemplate.update(contains("UPDATE task"),
-                eq(dto.title()), eq(dto.description()), eq(dto.status()), eq(7)))
+                eq(dto.getTitle()), eq(dto.getDescription()), eq(dto.getStatus()), eq(7)))
                 .thenReturn(1);
 
         int result = repository.update(7, dto);
@@ -131,9 +131,9 @@ class TaskRepositoryTest {
         assertEquals(1, result);
         verify(jdbcTemplate).update(
                 contains("UPDATE task"),
-                eq(dto.title()),
-                eq(dto.description()),
-                eq(dto.status()),
+                eq(dto.getTitle()),
+                eq(dto.getDescription()),
+                eq(dto.getStatus()),
                 eq(7));
     }
 

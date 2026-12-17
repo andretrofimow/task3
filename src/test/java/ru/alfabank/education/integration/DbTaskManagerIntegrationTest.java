@@ -43,53 +43,53 @@ class DbTaskManagerIntegrationTest implements PostgreSQLContainerInitializer {
     @Test
     void addTaskPersistsAndListTasksReturnsIt() {
         CreateTaskResponseDto response =
-                taskService.createTask(new CreateTaskRequestDto("title", "desc", "OPEN"));
-        assertEquals("Создана новая задача", response.message());
+                taskService.createTask(new CreateTaskRequestDto("title", "OPEN").description("desc"));
+        assertEquals("Создана новая задача", response.getMessage());
 
         List<TaskDto> tasks = taskService.getTasks();
 
         assertEquals(1, tasks.size());
-        assertEquals("title", tasks.getFirst().title());
-        assertEquals("desc", tasks.getFirst().description());
-        assertEquals("OPEN", tasks.getFirst().status());
+        assertEquals("title", tasks.getFirst().getTitle());
+        assertEquals("desc", tasks.getFirst().getDescription());
+        assertEquals("OPEN", tasks.getFirst().getStatus());
     }
 
     @Test
     void updateTaskPersistsUpdatedValues() {
-        taskService.createTask(new CreateTaskRequestDto("old", "desc", "OPEN"));
+        taskService.createTask(new CreateTaskRequestDto("old", "OPEN").description("desc"));
 
-        taskService.updateTask(1, new UpdateTaskRequestDto(1, "new", "nd", "DONE"));
+        taskService.updateTask(1, new UpdateTaskRequestDto("new", "DONE").id(1).description("nd"));
 
         List<TaskDto> tasks = repository.findAll();
         assertEquals(1, tasks.size());
-        assertEquals("new", tasks.getFirst().title());
-        assertEquals("nd", tasks.getFirst().description());
-        assertEquals("DONE", tasks.getFirst().status());
+        assertEquals("new", tasks.getFirst().getTitle());
+        assertEquals("nd", tasks.getFirst().getDescription());
+        assertEquals("DONE", tasks.getFirst().getStatus());
     }
 
     @Test
     void deleteTaskRemovesRowFromDatabase() {
-        taskService.createTask(new CreateTaskRequestDto("title1", "description1", "OPEN"));
-        taskService.createTask(new CreateTaskRequestDto("title2", "description2", "CLOSED"));
+        taskService.createTask(new CreateTaskRequestDto("title1", "OPEN").description("description1"));
+        taskService.createTask(new CreateTaskRequestDto("title2", "CLOSED").description("description2"));
 
         taskService.deleteTask(1);
 
         assertEquals(1, repository.findAll().size());
-        assertEquals("title2", repository.findAll().getFirst().title());
+        assertEquals("title2", repository.findAll().getFirst().getTitle());
     }
 
     @Test
     void searchTaskReturnsMatchingRows() {
-        taskService.createTask(new CreateTaskRequestDto("alpha", "desc", "OPEN"));
-        taskService.createTask(new CreateTaskRequestDto("plain", "alpha", "OPEN"));
+        taskService.createTask(new CreateTaskRequestDto("alpha", "OPEN").description("desc"));
+        taskService.createTask(new CreateTaskRequestDto("plain", "OPEN").description("alpha"));
 
         List<TaskDto> results = taskService.searchTasks("alpha");
 
         assertEquals(2, results.size());
         assertTrue(results.stream()
-                .anyMatch(task -> "alpha".equals(task.title()) && "desc".equals(task.description())));
+                .anyMatch(task -> "alpha".equals(task.getTitle()) && "desc".equals(task.getDescription())));
         assertTrue(results.stream()
-                .anyMatch(task -> "plain".equals(task.title()) && "alpha".equals(task.description())));
+                .anyMatch(task -> "plain".equals(task.getTitle()) && "alpha".equals(task.getDescription())));
     }
 
     @Test
