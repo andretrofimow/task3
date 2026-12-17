@@ -46,7 +46,7 @@ class TaskControllerTest {
     @DisplayName("GET /api/tasks возвращает список задач")
     void getTasksReturnsList() throws Exception {
         when(taskService.getTasks()).thenReturn(List.of(
-                new TaskDto(1, "title", "description", "OPEN")));
+                new TaskDto(1, "title", "OPEN").description("description")));
 
         mockMvc.perform(get("/api/tasks"))
                 .andExpect(status().isOk())
@@ -61,7 +61,7 @@ class TaskControllerTest {
     @DisplayName("GET /api/tasks/search возвращает совпадения по query")
     void searchTasksReturnsMatches() throws Exception {
         when(taskService.searchTasks("alpha")).thenReturn(List.of(
-                new TaskDto(2, "alpha", "desc", "OPEN")));
+                new TaskDto(2, "alpha", "OPEN").description("desc")));
 
         mockMvc.perform(get("/api/tasks/search").param("query", "alpha"))
                 .andExpect(status().isOk())
@@ -75,7 +75,7 @@ class TaskControllerTest {
     @Test
     @DisplayName("GET /api/tasks/{id} возвращает задачу")
     void getTaskReturnsTask() throws Exception {
-        when(taskService.getTask(1)).thenReturn(new TaskDto(1, "title", "description", "OPEN"));
+        when(taskService.getTask(1)).thenReturn(new TaskDto(1, "title", "OPEN").description("description"));
 
         mockMvc.perform(get("/api/tasks/1"))
                 .andExpect(status().isOk())
@@ -98,7 +98,7 @@ class TaskControllerTest {
     @Test
     @DisplayName("POST /api/tasks создаёт задачу и возвращает 201")
     void createTaskReturnsCreated() throws Exception {
-        var request = new CreateTaskRequestDto("title", "description", "OPEN");
+        var request = new CreateTaskRequestDto("title", "OPEN").description("description");
         when(taskService.createTask(any(CreateTaskRequestDto.class)))
                 .thenReturn(new CreateTaskResponseDto("Создана новая задача"));
 
@@ -114,7 +114,7 @@ class TaskControllerTest {
     @Test
     @DisplayName("PUT /api/tasks/{id} обновляет задачу")
     void updateTaskReturnsUpdated() throws Exception {
-        var request = new UpdateTaskRequestDto(1, "new", "nd", "DONE");
+        var request = new UpdateTaskRequestDto("new", "DONE").id(1).description("nd");
         when(taskService.updateTask(anyInt(), any(UpdateTaskRequestDto.class)))
                 .thenReturn(new UpdateTaskResponseDto("Задача обновлена"));
 
@@ -130,7 +130,7 @@ class TaskControllerTest {
     @Test
     @DisplayName("PUT /api/tasks/{id} возвращает 404, если задачи нет")
     void updateTaskReturnsNotFound() throws Exception {
-        var request = new UpdateTaskRequestDto(99, "new", "nd", "DONE");
+        var request = new UpdateTaskRequestDto("new", "DONE").id(99).description("nd");
         when(taskService.updateTask(anyInt(), any(UpdateTaskRequestDto.class)))
                 .thenThrow(new TaskNotFoundException(99));
 
